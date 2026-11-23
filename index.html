@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Takvimim</title>
+  <meta name="description" content="Kişisel takvim, görevler ve hatırlatıcılar">
+  <meta name="theme-color" content="#f6f7fb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1117" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Takvimim">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar">
+    <button class="icon-btn only-mobile" id="btnMenu" aria-label="Menü">
+      <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+    </button>
+    <button class="btn" id="btnToday">Bugün</button>
+    <div class="nav-arrows">
+      <button class="icon-btn" id="btnPrev" aria-label="Önceki"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="icon-btn" id="btnNext" aria-label="Sonraki"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <h1 id="title"></h1>
+    <div class="spacer"></div>
+    <div class="seg" id="viewSeg" role="tablist" aria-label="Görünüm">
+      <button data-view="day">Gün</button>
+      <button data-view="3day">3 Gün</button>
+      <button data-view="week">Hafta</button>
+      <button data-view="month">Ay</button>
+      <button data-view="year">Yıl</button>
+      <button data-view="agenda">Ajanda</button>
+    </div>
+    <button class="icon-btn" id="btnSettings" aria-label="Ayarlar">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </header>
+
+  <div class="quickadd">
+    <form id="qaForm" autocomplete="off">
+      <div class="seg small" id="qaKind">
+        <button type="button" data-kind="event" class="on">Etkinlik</button>
+        <button type="button" data-kind="task">Görev</button>
+      </div>
+      <input id="qaInput" placeholder="Hızlı ekle: yarın 15’te dişçi" enterkeyhint="done" aria-label="Hızlı ekle">
+      <button class="icon-btn" type="button" id="qaHelp" aria-label="Örnekler">?</button>
+      <button class="btn primary" type="submit"><span aria-hidden="true">+</span><span class="label"> Ekle</span></button>
+    </form>
+    <div class="banner" id="gBanner" hidden></div>
+    <div class="qa-preview" id="qaPreview" hidden></div>
+    <div class="qa-help" id="qaHelpBox" hidden>
+      <p><strong>Şöyle yazabilirsin:</strong></p>
+      <ul>
+        <li><code>yarın 15’te dişçi</code></li>
+        <li><code>cuma 10:00-11:30 proje toplantısı</code></li>
+        <li><code>haftaya salı akşam 8 annemle yemek</code></li>
+        <li><code>25 aralık doğum günü</code> (tüm gün)</li>
+        <li><code>her pazartesi 9’da spor 1,5 saat</code></li>
+        <li><code>2 saat sonra çamaşırları al</code></li>
+        <li><code>perşembe 14’ten 16’ya ders 30 dk önce hatırlat</code></li>
+        <li><code>görev: yarın faturayı öde</code></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="main">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="scrim" id="scrim"></div>
+    <main class="view" id="view"></main>
+  </div>
+</div>
+
+<dialog id="editor">
+  <form id="edForm" novalidate>
+    <div class="dlg-head">
+      <h2 id="edHeading">Yeni etkinlik</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Kapat">×</button>
+    </div>
+    <input name="title" class="big" placeholder="Başlık" required>
+    <p class="hint" id="edReadOnly" hidden>Bu etkinlik salt okunur (örneğin paylaşılan ya da doğum günleri takvimi). Burada değiştirilemez.</p>
+    <label id="edCalRow" hidden>Takvim<select name="cal"></select></label>
+    <label class="check"><input type="checkbox" name="allDay"> Tüm gün</label>
+    <div class="grid2">
+      <label>Başlangıç<input type="date" name="sd" required></label>
+      <label class="tf">Saat<input type="time" name="st" step="300"></label>
+      <label>Bitiş<input type="date" name="ed" required></label>
+      <label class="tf">Saat<input type="time" name="et" step="300"></label>
+    </div>
+    <div class="grid2">
+      <label>Tekrar
+        <select name="repeat">
+          <option value="none">Tekrarlama</option>
+          <option value="daily">Her gün</option>
+          <option value="weekdays">Hafta içi her gün</option>
+          <option value="weekly">Her hafta</option>
+          <option value="monthly">Her ay</option>
+          <option value="yearly">Her yıl</option>
+        </select>
+      </label>
+      <label>Hatırlatma
+        <select name="reminder">
+          <option value="">Yok</option>
+          <option value="0">Başladığında</option>
+          <option value="5">5 dk önce</option>
+          <option value="10">10 dk önce</option>
+          <option value="15">15 dk önce</option>
+          <option value="30">30 dk önce</option>
+          <option value="60">1 saat önce</option>
+          <option value="120">2 saat önce</option>
+          <option value="1440">1 gün önce</option>
+        </select>
+      </label>
+    </div>
+    <div class="field"><span>Renk</span><div class="swatches" id="edColors"></div></div>
+    <label>Konum<input name="location" placeholder="İsteğe bağlı"></label>
+    <label>Notlar<textarea name="notes" rows="3" placeholder="İsteğe bağlı"></textarea></label>
+    <p class="hint" id="edRepeatHint" hidden></p>
+    <a class="ext-link" id="edLink" href="#" target="_blank" rel="noopener" hidden>Google Takvim’de aç ↗</a>
+    <p class="error" id="edError" hidden></p>
+    <div class="dlg-actions">
+      <button type="button" class="btn danger" id="edDelete">Sil</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn" data-close>Vazgeç</button>
+      <button type="submit" class="btn primary">Kaydet</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="settings">
+  <div class="dlg-head">
+    <h2>Ayarlar</h2>
+    <button class="icon-btn" type="button" data-close aria-label="Kapat">×</button>
+  </div>
+  <div id="settingsBody"></div>
+</dialog>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+</body>
+</html>
